@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planos</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+  <style>
+    .plan-card {
+      border-radius: 12px;
+      padding: 25px;
+      background: #ffffff;
+      box-shadow: 0 0 15px #0001;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .plan-card h3 {
+      margin-bottom: 10px;
+    }
+    .plan-card h2 {
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body class="bg-light">
+
+<div class="container py-5">
+
+  <h2 class="text-center mb-4">Escolha seu Plano</h2>
+
+  <div class="row">
+
+    <!-- PLANO 1 -->
+    <div class="col-md-4">
+      <div class="plan-card">
+        <h3>Plano Básico</h3>
+        <p>Recursos essenciais</p>
+        <h2>R$ 30,00</h2>
+        <button class="btn btn-primary mt-3" onclick="abrirPagamento(30)">
+          Assinar
+        </button>
+      </div>
+    </div>
+
+    <!-- PLANO 2 -->
+    <div class="col-md-4">
+      <div class="plan-card">
+        <h3>Plano Intermediário</h3>
+        <p>Mais recursos e suporte</p>
+        <h2>R$ 60,00</h2>
+        <button class="btn btn-primary mt-3" onclick="abrirPagamento(60)">
+          Assinar
+        </button>
+      </div>
+    </div>
+
+    <!-- PLANO 3 -->
+    <div class="col-md-4">
+      <div class="plan-card">
+        <h3>Plano Premium</h3>
+        <p>Acesso total ao sistema</p>
+        <h2>R$ 100,00</h2>
+        <button class="btn btn-primary mt-3" onclick="abrirPagamento(100)">
+          Assinar
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ============ MODAL MÉTODOS DE PAGAMENTO ============ -->
+<div class="modal fade" id="modalPagamento" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Escolha o método de pagamento</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <h5>Valor do plano: R$ <span id="valorPlano"></span></h5>
+        <hr>
+
+        <button class="btn btn-success w-100 mb-2" onclick="gerarPIX()">
+          💚 Pagar com PIX
+        </button>
+
+        <button class="btn btn-primary w-100" onclick="abrirCartao()">
+          💳 Pagar com Cartão
+        </button>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============ MODAL CARTÃO (ETAPA 1) ============ -->
+<div class="modal fade" id="modalCartao" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Dados do Cartão</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <label>Número do Cartão</label>
+        <input id="ccNumber" class="form-control mb-2">
+
+        <label>Validade (MM/AA)</label>
+        <input id="ccExpiry" class="form-control mb-2">
+
+        <label>CVV</label>
+        <input id="ccCvv" class="form-control mb-2">
+
+        <label>Parcelas</label>
+        <select id="parcelas" class="form-control mb-2" onchange="atualizarParcelas()">
+          <option value="1">1x sem juros</option>
+          <option value="2">2x</option>
+          <option value="3">3x</option>
+          <option value="4">4x</option>
+          <option value="5">5x</option>
+        </select>
+
+        <div id="parcelasValor" style="font-size:14px;color:#555"></div>
+
+        <button class="btn btn-primary w-100 mt-3" onclick="abrirFaturamento()">
+          Continuar
+        </button>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============ MODAL FATURAMENTO (ETAPA 2) ============ -->
+<div class="modal fade" id="modalFaturamento" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Dados de Faturamento</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <label>Nome Completo</label>
+        <input id="nome" class="form-control mb-2">
+
+        <label>CPF</label>
+        <input id="cpf" class="form-control mb-2">
+
+        <label>Email</label>
+        <input id="email" class="form-control mb-2">
+
+        <button class="btn btn-success w-100 mt-3" onclick="finalizarPagamento()">
+          Finalizar Pagamento
+        </button>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+let valorPlano = 0;
+let modalPagamento = new bootstrap.Modal(document.getElementById("modalPagamento"));
+let modalCartao = new bootstrap.Modal(document.getElementById("modalCartao"));
+let modalFaturamento = new bootstrap.Modal(document.getElementById("modalFaturamento"));
+
+function abrirPagamento(valor) {
+  valorPlano = valor;
+  document.getElementById("valorPlano").innerText = valor.toFixed(2);
+  modalPagamento.show();
+}
+
+
+/* ===========================
+          PIX
+=========================== */
+async function gerarPIX() {
+  try {
+    const r = await fetch("/api/pix/qr-static", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ valor: valorPlano })
+    });
+
+    const data = await r.json();
+    if (!data.qrcode) return alert("Erro ao gerar PIX");
+
+    const win = window.open("", "_blank");
+    win.document.write(`
+      <h1>Pague com PIX</h1>
+      <img src="${data.qrcode}" width="250">
+      <p><b>Copia e Cola:</b></p>
+      <p>${data.copia_e_cola}</p>
+    `);
+
+  } catch (e) {
+    console.error(e);
+    alert("Falha ao gerar PIX.");
+  }
+}
+
+
+/* ===========================
+          CARTÃO
+=========================== */
+
+function abrirCartao() {
+  modalPagamento.hide();
+  atualizarParcelas();
+  modalCartao.show();
+}
+
+function atualizarParcelas() {
+  const qtd = Number(document.getElementById("parcelas").value);
+  const valorParcela = valorPlano / qtd;
+  document.getElementById("parcelasValor").innerText =
+    `Você pagará ${qtd}x de R$ ${valorParcela.toFixed(2)}`;
+}
+
+function abrirFaturamento() {
+  modalCartao.hide();
+  modalFaturamento.show();
+}
+
+
+/* ===========================
+     FINALIZAR PAGAMENTO
+=========================== */
+async function finalizarPagamento() {
+  const parcelas = Number(document.getElementById("parcelas").value);
+
+  const pagamento = await fetch("/api/pagamento/parcelado", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      valorPlano,
+      parcelas,
+      creditCard: {
+        number: document.getElementById("ccNumber").value,
+        expiry: document.getElementById("ccExpiry").value,
+        cvv: document.getElementById("ccCvv").value
+      },
+      holder: {
+        name: document.getElementById("nome").value,
+        cpf: document.getElementById("cpf").value,
+        email: document.getElementById("email").value
+      }
+    })
+  });
+
+  const data = await pagamento.json();
+  console.log(data);
+
+  alert("Pagamento enviado!");
+}
+</script>
+
+</body>
+</html>
